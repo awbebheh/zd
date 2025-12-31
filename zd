@@ -1,0 +1,61 @@
+local SWITCH_POS = UDim2.new(0.02, 0, 0.5, 0)
+local FAST_SPEED = 0.01
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local rfPath = ReplicatedStorage:WaitForChild("Packages", 5)
+    :WaitForChild("_Index", 5)
+    :WaitForChild("acecateer_knit@1.7.1", 5)
+    :WaitForChild("knit", 5)
+    :WaitForChild("Services", 5)
+    :WaitForChild("GameService", 5)
+    :WaitForChild("RF", 5)
+
+local EndGameVote = rfPath:FindFirstChild("EndGameVote")
+local VoteStartRound = rfPath:FindFirstChild("VoteStartRound")
+if not (EndGameVote and VoteStartRound) then
+    warn("[Xiaoyuan Switch] Error")
+    return
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Xiaoyuan_Switch"
+ScreenGui.Parent = game.Players.LocalPlayer.PlayerGui
+ScreenGui.DisplayOrder = 999
+
+local VoteSwitch = Instance.new("TextButton")
+VoteSwitch.Name = "Xiaoyuan_Switch"
+VoteSwitch.Size = UDim2.new(0, 130, 0, 45)
+VoteSwitch.Position = SWITCH_POS
+VoteSwitch.BackgroundColor3 = Color3.new(0.15, 0.15, 0.15)
+VoteSwitch.BorderColor3 = Color3.new(0.4, 1, 0.4)
+VoteSwitch.BorderSizePixel = 2
+VoteSwitch.Text = "小远专属·关闭" 
+VoteSwitch.TextColor3 = Color3.new(1, 0.3, 0.3)
+VoteSwitch.TextSize = 15
+VoteSwitch.Font = Enum.Font.GothamBold
+VoteSwitch.Parent = ScreenGui
+
+local isActivated = false
+local fastVoteLoop
+
+VoteSwitch.MouseButton1Click:Connect(function()
+    isActivated = not isActivated
+    if isActivated then
+        VoteSwitch.Text = "小远专属·开启" 
+        VoteSwitch.TextColor3 = Color3.new(0.3, 1, 0.3)
+        VoteSwitch.BorderColor3 = Color3.new(0.3, 1, 0.3)
+        
+        fastVoteLoop = task.spawn(function()
+            while isActivated do
+                pcall(function() EndGameVote:InvokeServer(unpack({"Replay"})) end)
+                pcall(function() VoteStartRound:InvokeServer() end)
+                task.wait(FAST_SPEED)
+            end
+        end)
+    else
+        VoteSwitch.Text = "小远专属·关闭" 
+        VoteSwitch.TextColor3 = Color3.new(1, 0.3, 0.3)
+        VoteSwitch.BorderColor3 = Color3.new(0.4, 1, 0.4)
+        if fastVoteLoop then task.cancel(fastVoteLoop) end
+    end
+end)
